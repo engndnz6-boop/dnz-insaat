@@ -42,12 +42,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [items, hydrated]);
 
   const addItem = (product: Product, quantity = 1) => {
+    const min = Math.max(1, product.minOrder || 1);
+    const max = product.stock !== undefined ? product.stock : Infinity;
+    quantity = Math.max(quantity, min);
     setItems((prev) => {
       const existing = prev.find((i) => i.product.id === product.id);
       if (existing) {
         return prev.map((i) =>
           i.product.id === product.id
-            ? { ...i, quantity: i.quantity + quantity }
+            ? { ...i, quantity: Math.min(i.quantity + quantity, Math.max(max, min)) }
             : i
         );
       }
@@ -65,7 +68,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return;
     }
     setItems((prev) =>
-      prev.map((i) => (i.product.id === productId ? { ...i, quantity } : i))
+      prev.map((i) => {
+        if (i.product.id !== productId) return i;
+        const min = Math.max(1, i.product.minOrder || 1);
+        const max = i.product.stock !== undefined ? Math.max(i.product.stock, min) : Infinity;
+        return { ...i, quantity: Math.min(Math.max(quantity, min), max) };
+      })
     );
   };
 

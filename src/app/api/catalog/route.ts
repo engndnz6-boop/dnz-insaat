@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { isAdminAuthenticated } from "@/lib/admin-guard";
 import type { Category, PdfCatalog } from "@/lib/types";
 import {
   isOneDriveConfigured,
   readJsonFromOneDrive,
-  writeJsonToOneDrive,
+  backupThenWriteJson,
 } from "@/lib/onedrive";
 import { CATALOG_FILE, type CatalogFile } from "@/lib/categories-server";
 
@@ -65,15 +66,17 @@ export async function PUT(request: Request) {
     .map((p) => ({ ...p, storageKey: undefined }));
 
   try {
-    await writeJsonToOneDrive(CATALOG_FILE, {
+    await backupThenWriteJson(CATALOG_FILE, {
       categories: body.categories,
       pdfCatalogs,
       updatedAt: new Date().toISOString(),
     } satisfies CatalogFile);
+    revalidateTag("catalog");
     return NextResponse.json({ ok: true });
   } catch (err) {
+    console.error("catalog kayıt hatası:", err instanceof Error ? err.message : err);
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Kayıt hatası" },
+      { error: "Kayıt yapılamadı." },
       { status: 500 }
     );
   }

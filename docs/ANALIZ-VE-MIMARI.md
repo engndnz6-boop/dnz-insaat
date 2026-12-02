@@ -90,3 +90,14 @@ Yapıldı: bulgu 1, 2, 3, 4, 5, 6, 8, 9. Bulgu 7 (ETag/yedek) ürün veri katman
 - Veri okuma 60 saniye önbellekli; kayıtta anında yenilenir.
 - Ürün formundaki "İmalat / proje" seçeneği kaldırıldı; yönlendirme notu eklendi.
 - Test: sahte OneDrive ile uçtan uca (proje oluşturma, 4 foto yükleme, kapak, listeleme, yayın, detay sayfası, galeri, önce/sonra, ana sayfa, mobil taşma yok). Gerçek OneDrive'da ilk deneme canlıda yapılmalı.
+
+## 8. Aşama 3 uygulama notları (2 Aralık 2026) — Ürün kataloğu ve veri güvenliği
+
+- **Yedek:** ürün, proje, kategori/katalog, imalat ve site ayarları kaydedilirken önce mevcut dosyanın kopyası `DNZ-Site/yedek/<ad>-<gün>-<saat>.json` olarak alınır (hafta döngülü, en fazla 168 dosya/ad). Bir hata olursa OneDrive'dan bu dosya geri yüklenebilir (Aşama 5'te ekrandan geri yükleme gelecek).
+- **Çakışma koruması:** ürün listesi `updatedAt` ile okunur; kayıtta sürüm farklıysa (başka cihaz/sekme kaydetmişse) 409 döner ve kayıt ezilmez: "Ürünler başka bir yerde değiştirilmiş, sayfayı yenileyin". Kayıt başarısızsa ekran eski listeye döner ve hata gösterilir (önceden sessizce başarısız olabiliyordu).
+- **Sunucu doğrulaması:** boş/bozuk liste reddedilir, sayılar sınırlanır, aynı adres (slug) tekrarlanmaz.
+- **Yeni ürün alanları (hepsi isteğe bağlı):** stok adedi, minimum sipariş, KDV oranı, taslak (sitede gösterilmez), varyantlar (ebat/renk, kod, fiyat, stok). Ürün formunda "Stok ve satış" bölümü.
+- **Ziyaretçi:** ürün sayfasında seçenek menüsü (varyant sepette ayrı kalem), "Stokta (son N adet)", "Tükendi/Stokta yok", minimum sipariş notu; sepet min. adetten aşağı inmez, stoktan fazla eklenmez. Taslak ürünler ziyaretçiye API'den, ürün sayfasından (404) ve sitemap'ten gizlenir.
+- **Arama:** katalogda ad, kod, marka, model, kategori, ebat, desen ve varyant kodu/adına göre; Türkçe karakter ve büyük/küçük harf duyarsız; mobilde de en üstte görünür; `/katalog?q=...` ile açılabilir.
+- **Önbellek:** ürün ve kategori okumaları 60 sn önbellekli, kayıtta etiketle yenilenir (canlıda "static → dynamic" 500 hatasını önlemek için).
+- Test: sahte OneDrive ile API (kayıt, bayat sürüm çakışması, taslak filtresi) ve tarayıcı (arama, varyant seçimi, min. sipariş sepeti, taslak 404) doğrulandı.

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { isAdminAuthenticated } from "@/lib/admin-guard";
-import { isOneDriveConfigured, writeJsonToOneDrive } from "@/lib/onedrive";
+import { isOneDriveConfigured, backupThenWriteJson } from "@/lib/onedrive";
 import { PROJECTS_FILE, normalizeProject, type ProjectsFile } from "@/lib/projects";
 import { getAllProjectsFresh, getPublishedProjects } from "@/lib/projects-server";
 import type { Project } from "@/lib/types";
@@ -48,7 +48,7 @@ export async function PUT(request: Request) {
   }
 
   try {
-    await writeJsonToOneDrive(PROJECTS_FILE, {
+    await backupThenWriteJson(PROJECTS_FILE, {
       projects: list,
       updatedAt: new Date().toISOString(),
     } satisfies ProjectsFile);

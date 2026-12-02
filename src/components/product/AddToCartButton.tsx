@@ -10,16 +10,17 @@ export function AddToCartButton({ product }: { product: Product }) {
   const [added, setAdded] = useState(false);
 
   const handleClick = () => {
-    addItem(product, 1);
+    addItem(product, Math.max(1, product.minOrder || 1));
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1800);
   };
 
+  const soldOut = !product.inStock || product.stock === 0;
   return (
     <button
       type="button"
       onClick={handleClick}
-      disabled={!product.inStock}
+      disabled={soldOut}
       className="btn-primary flex-1"
     >
       {added ? (
@@ -30,7 +31,11 @@ export function AddToCartButton({ product }: { product: Product }) {
       ) : (
         <>
           <ShoppingBag className="h-4 w-4" />
-          Sepete Ekle
+          {soldOut
+            ? "Stokta yok"
+            : product.minOrder && product.minOrder > 1
+              ? `Sepete Ekle (min. ${product.minOrder})`
+              : "Sepete Ekle"}
         </>
       )}
     </button>

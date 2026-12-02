@@ -8,7 +8,7 @@ import {
 import {
   isOneDriveConfigured,
   readJsonFromOneDrive,
-  writeJsonToOneDrive,
+  backupThenWriteJson,
 } from "@/lib/onedrive";
 
 export const runtime = "nodejs";
@@ -63,7 +63,7 @@ export async function PUT(request: Request) {
   const settings = normalizeSiteSettings(body);
 
   try {
-    await writeJsonToOneDrive(FILE, {
+    await backupThenWriteJson(FILE, {
       ...settings,
       updatedAt: new Date().toISOString(),
     } satisfies SettingsFile);

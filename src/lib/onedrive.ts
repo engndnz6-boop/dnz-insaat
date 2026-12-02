@@ -471,7 +471,9 @@ export async function writeJsonToOneDrive(
     throw new Error("OneDrive yapılandırılmamış.");
   }
   await ensureFolder();
-  const encodedPath = `/me/drive/root:/${[folderRoot(), fileName]
+  const parts = fileName.split("/").filter(Boolean);
+  if (parts.length > 1) await ensureSubfolder(parts.slice(0, -1).join("/"));
+  const encodedPath = `/me/drive/root:/${[folderRoot(), ...parts]
     .map((s) => encodeURIComponent(s))
     .join("/")}:/content`;
 
@@ -507,4 +509,30 @@ export async function probeOneDrive(): Promise<{ ok: boolean; message: string }>
       message: err instanceof Error ? err.message : "OneDrive bağlantı hatası",
     };
   }
+}
+
+
+const DAY_NAMES = ["pzr", "pzt", "sal", "car", "per", "cum", "cmt"];
+
+/**
+ * Yazmadan önce mevcut dosyanın kopyasını yedek/ klasörüne alır
+ * (hafta döngülü, saatlik: <ad>-<gün>-<saat>.json → en fazla 168 dosya).
+ * Yedek alınamazsa kayıt yine de yapılır (en iyi çaba).
+ */
+export async function backupThenWriteJson(
+  fileName: string,
+  data: unknown
+): Promise<void> {
+  try {
+    const current = await readJsonFromOneDrive<unknown>(fileName);
+    if (current) {
+      const now = new Date();
+      const base = fileName.replace(/\.json$/i, "");
+      const stamp = `${DAY_NAMES[now.getUTCDay()]}-${String(now.getUTCHours()).padStart(2, "0")}`;
+      await writeJsonToOneDrive(`yedek/${base}-${stamp}.json`, current);
+    }
+  } catch (err) {
+    console.error("yedek alınamadı:", err instanceof Error ? err.message : err);
+  }
+  await writeJsonToOneDrive(fileName, data);
 }

@@ -715,6 +715,126 @@ export function ProductForm({
         </label>
       </div>
 
+      {form.kind !== "project" && (
+        <fieldset className="space-y-4 rounded border border-black/10 p-4">
+          <legend className="label-field px-1">Stok ve satış (isteğe bağlı)</legend>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label="Stok adedi">
+              <input
+                type="number"
+                min={0}
+                className="input-field"
+                placeholder="Boş = takip edilmez"
+                value={form.stock ?? ""}
+                onChange={(e) =>
+                  set("stock", e.target.value === "" ? undefined : Math.max(0, Math.floor(Number(e.target.value))))
+                }
+              />
+            </Field>
+            <Field label="Minimum sipariş">
+              <input
+                type="number"
+                min={1}
+                className="input-field"
+                placeholder="1"
+                value={form.minOrder ?? ""}
+                onChange={(e) =>
+                  set("minOrder", e.target.value === "" ? undefined : Math.max(1, Math.floor(Number(e.target.value))))
+                }
+              />
+            </Field>
+            <Field label="KDV oranı (%)">
+              <input
+                type="number"
+                min={0}
+                max={100}
+                className="input-field"
+                placeholder="20"
+                value={form.vatRate ?? ""}
+                onChange={(e) =>
+                  set("vatRate", e.target.value === "" ? undefined : Number(e.target.value))
+                }
+              />
+            </Field>
+          </div>
+          <label className="flex items-center gap-2 text-sm text-brand-mist">
+            <input
+              type="checkbox"
+              checked={form.published === false}
+              onChange={(e) => set("published", e.target.checked ? false : undefined)}
+              className="accent-[#C9A14A]"
+            />
+            Taslak (sitede gösterilmesin)
+          </label>
+
+          <div>
+            <span className="label-field">Varyantlar (ebat / renk seçenekleri)</span>
+            {(form.variants || []).map((v, i) => (
+              <div key={v.id} className="mt-2 grid gap-2 sm:grid-cols-[2fr_1fr_1fr_1fr_auto]">
+                <input
+                  className="input-field"
+                  placeholder="Örn. 120x60 · Beyaz"
+                  value={v.label}
+                  onChange={(e) =>
+                    set("variants", (form.variants || []).map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))
+                  }
+                />
+                <input
+                  className="input-field"
+                  placeholder="Kod"
+                  value={v.code || ""}
+                  onChange={(e) =>
+                    set("variants", (form.variants || []).map((x, j) => (j === i ? { ...x, code: e.target.value } : x)))
+                  }
+                />
+                <input
+                  type="number"
+                  min={0}
+                  className="input-field"
+                  placeholder="Fiyat"
+                  value={v.price ?? ""}
+                  onChange={(e) =>
+                    set("variants", (form.variants || []).map((x, j) => (j === i ? { ...x, price: e.target.value === "" ? undefined : Number(e.target.value) } : x)))
+                  }
+                />
+                <input
+                  type="number"
+                  min={0}
+                  className="input-field"
+                  placeholder="Stok"
+                  value={v.stock ?? ""}
+                  onChange={(e) =>
+                    set("variants", (form.variants || []).map((x, j) => (j === i ? { ...x, stock: e.target.value === "" ? undefined : Math.max(0, Math.floor(Number(e.target.value))) } : x)))
+                  }
+                />
+                <button
+                  type="button"
+                  className="text-xs text-red-400 underline"
+                  onClick={() => set("variants", (form.variants || []).filter((_, j) => j !== i))}
+                >
+                  Sil
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              className="mt-2 text-xs text-brand-gold underline"
+              onClick={() =>
+                set("variants", [
+                  ...(form.variants || []),
+                  { id: `v${Date.now().toString(36)}`, label: "" },
+                ])
+              }
+            >
+              + Varyant ekle
+            </button>
+            <p className="mt-1 text-xs text-brand-mist">
+              Fiyat boşsa ana ürün fiyatı geçerlidir. Varyant eklenirse ziyaretçi ürün sayfasında seçim yapar.
+            </p>
+          </div>
+        </fieldset>
+      )}
+
       {error && <p className="text-sm text-red-300">{error}</p>}
       {progress && !error && (
         <p className="text-sm text-brand-gold">{progress}</p>

@@ -87,16 +87,26 @@ export function createEmptyProduct(categoryId?: string): Product {
 
 export { slugify };
 
-async function persistToOneDrive(products: Product[]): Promise<boolean> {
+type PersistResult = { ok: boolean; updatedAt?: string; error?: string };
+
+async function persistToOneDrive(
+  products: Product[],
+  baseUpdatedAt: string | null
+): Promise<PersistResult> {
   try {
     const res = await fetch("/api/products", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ products }),
+      body: JSON.stringify({ products, baseUpdatedAt }),
     });
-    return res.ok;
+    const data = (await res.json().catch(() => ({}))) as {
+      updatedAt?: string;
+      error?: string;
+    };
+    if (res.ok) return { ok: true, updatedAt: data.updatedAt };
+    return { ok: false, error: data.error || "Kayıt yapılamadı." };
   } catch {
-    return false;
+    return { ok: false, error: "Bağlantı hatası: kayıt yapılamadı." };
   }
 }
 
@@ -108,6 +118,21 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   const [source, setSource] = useState<"onedrive" | "local" | "seed">("seed");
   const productsRef = useRef(products);
   productsRef.current = products;
+  const updatedAtRef = useRef<string | null>(null);
+
+  /** Değişikliği kaydeder; başarısızsa eski listeye döner ve hata fırlatır */
+  const commit = useCallback(async (next: Product[]) => {
+    const prev = productsRef.current;
+    setProducts(next);
+    const r = await persistToOneDrive(next, updatedAtRef.current);
+    if (r.ok) {
+      updatedAtRef.current = r.updatedAt ?? updatedAtRef.current;
+      setSource("onedrive");
+      return;
+    }
+    setProducts(prev);
+    throw new Error(r.error);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -117,7 +142,9 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
         const data = (await res.json()) as {
           products?: Product[];
           source?: string;
+          updatedAt?: string | null;
         };
+        updatedAtRef.current = data.updatedAt ?? null;
         if (
           !cancelled &&
           Array.isArray(data.products) &&
@@ -199,33 +226,30 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     [products]
   );
 
-  const upsertProduct = useCallback(async (product: Product) => {
-    const normalized = normalizeProduct(product);
-    const prev = productsRef.current;
-    const idx = prev.findIndex((p) => p.id === normalized.id);
-    const next =
-      idx === -1
-        ? [...prev, normalized]
-        : prev.map((p, i) => (i === idx ? normalized : p));
-    setProducts(next);
-    const ok = await persistToOneDrive(next);
-    if (ok) setSource("onedrive");
-  }, []);
+  const upsertProduct = useCallback(
+    async (product: Product) => {
+      const normalized = normalizeProduct(product);
+      const prev = productsRef.current;
+      const idx = prev.findIndex((p) => p.id === normalized.id);
+      const next =
+        idx === -1
+          ? [...prev, normalized]
+          : prev.map((p, i) => (i === idx ? normalized : p));
+      await commit(next);
+    },
+    [commit]
+  );
 
-  const deleteProduct = useCallback(async (id: string) => {
-    const next = productsRef.current.filter((p) => p.id !== id);
-    setProducts(next);
-    const ok = await persistToOneDrive(next);
-    if (ok) setSource("onedrive");
-  }, []);
+  const deleteProduct = useCallback(
+    async (id: string) => {
+      await commit(productsRef.current.filter((p) => p.id !== id));
+    },
+    [commit]
+  );
 
   const resetToSeed = useCallback(async () => {
-    const next = seedProducts.map(normalizeProduct);
-    setProducts(next);
-    const ok = await persistToOneDrive(next);
-    if (ok) setSource("onedrive");
-    else setSource("seed");
-  }, []);
+    await commit(seedProducts.map(normalizeProduct));
+  }, [commit]);
 
   const value = useMemo(
     () => ({

@@ -4,7 +4,7 @@ import type { ImalatSystem } from "@/lib/imalat/engine";
 import {
   isOneDriveConfigured,
   readJsonFromOneDrive,
-  writeJsonToOneDrive,
+  backupThenWriteJson,
 } from "@/lib/onedrive";
 
 export const runtime = "nodejs";
@@ -48,7 +48,7 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "En az bir sistem gerekli." }, { status: 400 });
   }
   try {
-    await writeJsonToOneDrive(FILE, {
+    await backupThenWriteJson(FILE, {
       systems: body.systems,
       updatedAt: new Date().toISOString(),
     } satisfies ImalatFile);

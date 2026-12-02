@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { isRootCategory, seedCategories } from "@/lib/data/categories";
 import type { Category, PdfCatalog } from "@/lib/types";
 import { isOneDriveConfigured, readJsonFromOneDrive } from "@/lib/onedrive";
@@ -14,7 +15,7 @@ export type CatalogFile = {
  * Admin’de düzenlenen kategoriler (OneDrive catalog.json).
  * Okunamazsa ya da henüz kayıt yoksa koddaki varsayılan kategoriler kullanılır.
  */
-export async function getCategories(): Promise<Category[]> {
+async function loadCategories(): Promise<Category[]> {
   try {
     if (isOneDriveConfigured()) {
       const data = await readJsonFromOneDrive<CatalogFile>(CATALOG_FILE);
@@ -27,6 +28,11 @@ export async function getCategories(): Promise<Category[]> {
   }
   return seedCategories;
 }
+
+export const getCategories = unstable_cache(loadCategories, ["categories-v1"], {
+  revalidate: 60,
+  tags: ["catalog"],
+});
 
 export async function getRootCategories(): Promise<Category[]> {
   return (await getCategories())

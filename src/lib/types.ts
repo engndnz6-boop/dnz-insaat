@@ -122,6 +122,26 @@ export interface Product {
   inStock: boolean;
   /** Örnek/demo kayıt: gerçek DNZ ürünü ya da işi değildir */
   demo?: boolean;
+  /** Stok adedi (boşsa takip edilmez; 0 = tükendi) */
+  stock?: number;
+  /** Minimum sipariş adedi (varsayılan 1) */
+  minOrder?: number;
+  /** KDV oranı % (varsayılan 20) */
+  vatRate?: number;
+  /** false = taslak, ziyaretçiye gösterilmez (varsayılan: yayında) */
+  published?: boolean;
+  /** Ebat/renk gibi seçenekler */
+  variants?: ProductVariant[];
+}
+
+export interface ProductVariant {
+  id: string;
+  /** Örn. "120x60 · Beyaz" */
+  label: string;
+  code?: string;
+  /** Boşsa ana ürün fiyatı */
+  price?: number;
+  stock?: number;
 }
 
 export interface Project {

@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Product } from "@/lib/types";
 import { productDimensions, productPattern, productUsage } from "@/lib/utils";
 import { ProductCard } from "./ProductCard";
-import { SlidersHorizontal, X } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import { useCatalog } from "@/lib/catalog-context";
 
 type Filters = {
@@ -33,6 +33,20 @@ type ProductCatalogProps = {
   backHref?: string;
 };
 
+/** Türkçe karakter ve büyük/küçük harf farkını yok sayan arama metni */
+function fold(v: string): string {
+  return v
+    .toLocaleLowerCase("tr")
+    .replace(/ı/g, "i")
+    .replace(/ş/g, "s")
+    .replace(/ğ/g, "g")
+    .replace(/ü/g, "u")
+    .replace(/ö/g, "o")
+    .replace(/ç/g, "c")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function ProductCatalog({
   products,
   initialCategoryId = "",
@@ -47,6 +61,12 @@ export function ProductCatalog({
     category: initialCategoryId,
   });
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (q) setQuery(q.slice(0, 80));
+  }, []);
 
   const uniq = (vals: string[]) =>
     Array.from(new Set(vals.map((v) => v.trim()).filter(Boolean))).sort((a, b) =>
@@ -64,7 +84,27 @@ export function ProductCatalog({
     : [];
 
   const filtered = useMemo(() => {
+    const terms = fold(query).split(" ").filter(Boolean);
     return products.filter((p) => {
+      if (terms.length) {
+        const hay = fold(
+          [
+            p.name,
+            p.code,
+            p.brand,
+            p.model,
+            p.shortDescription,
+            p.pattern,
+            getCategory(p.categoryId)?.name,
+            p.subcategoryId ? getCategory(p.subcategoryId)?.name : "",
+            productDimensions(p),
+            ...(p.variants || []).flatMap((v) => [v.label, v.code]),
+          ]
+            .filter(Boolean)
+            .join(" ")
+        );
+        if (!terms.every((t) => hay.includes(t))) return false;
+      }
       if (filters.category && p.categoryId !== filters.category) return false;
       if (filters.subcategory && p.subcategoryId !== filters.subcategory)
         return false;
@@ -80,9 +120,10 @@ export function ProductCatalog({
         return false;
       return true;
     });
-  }, [products, filters]);
+  }, [products, filters, query, getCategory]);
 
   const activeCount = Object.values(filters).filter(Boolean).length;
+
 
   const setCategory = (id: string) =>
     setFilters((f) => ({ ...f, category: id, subcategory: "" }));
@@ -155,8 +196,21 @@ export function ProductCatalog({
       </div>
       )}
 
+      <div className="relative mt-8 max-w-xl">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-mist" />
+        <input
+          type="search"
+          inputMode="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value.slice(0, 80))}
+          placeholder="Ürün, kod, marka veya ebat ara…"
+          aria-label="Ürün ara"
+          className="input-field pl-10"
+        />
+      </div>
+
       {!hideCategoryPicker && (
-      <div className="mt-8 flex gap-2 overflow-x-auto pb-2">
+      <div className="mt-6 flex gap-2 overflow-x-auto pb-2">
         <button
           type="button"
           onClick={() => setCategory("")}
@@ -251,7 +305,9 @@ export function ProductCatalog({
           </p>
           {filtered.length === 0 ? (
             <div className="border border-dashed border-black/10 p-12 text-center text-sm text-brand-mist">
-              Bu filtrelere uygun ürün bulunamadı.
+              {query
+                ? `“${query}” için ürün bulunamadı. Başka bir kelime deneyin ya da WhatsApp'tan sorun.`
+                : "Bu filtrelere uygun ürün bulunamadı."}
             </div>
           ) : (
             <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">

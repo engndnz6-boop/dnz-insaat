@@ -32,7 +32,7 @@ export default function AdminProductsPage() {
             type="button"
             onClick={() => {
               if (confirm("Tüm ürünler varsayılana sıfırlansın mı?")) {
-                resetToSeed();
+                resetToSeed().catch((e) => alert(e.message));
               }
             }}
             className="btn-ghost text-xs"
@@ -113,8 +113,17 @@ export default function AdminProductsPage() {
                       p.inStock ? "text-brand-gold" : "text-red-300"
                     }
                   >
-                    {p.inStock ? "Var" : "Yok"}
+                    {p.inStock
+                      ? p.stock !== undefined
+                        ? `${p.stock}`
+                        : "Var"
+                      : "Yok"}
                   </span>
+                  {p.published === false && (
+                    <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-800">
+                      Taslak
+                    </span>
+                  )}
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex gap-1">
@@ -131,7 +140,7 @@ export default function AdminProductsPage() {
                       aria-label="Sil"
                       onClick={() => {
                         if (confirm(`“${p.name}” silinsin mi?`)) {
-                          deleteProduct(p.id);
+                          deleteProduct(p.id).catch((e) => alert(e.message));
                         }
                       }}
                     >
