@@ -9,11 +9,9 @@ import { formatPrice } from "@/lib/utils";
 import { checkoutConfig } from "@/lib/brand";
 import {
   calcOrderTotals,
-  createOrderId,
   type CheckoutFormData,
   type StoredOrder,
 } from "@/lib/checkout";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 const initial: CheckoutFormData = {
   fullName: "",
@@ -28,6 +26,9 @@ export default function OdemePage() {
   const router = useRouter();
   const { items, totalPrice, clearCart } = useCart();
   const [form, setForm] = useState<CheckoutFormData>(initial);
+  const [honeypot, setHoneypot] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
   const totals = useMemo(() => calcOrderTotals(totalPrice), [totalPrice]);
 
@@ -46,56 +47,49 @@ export default function OdemePage() {
   const set = <K extends keyof CheckoutFormData>(key: K, value: CheckoutFormData[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-
-    const orderId = createOrderId();
-    const order: StoredOrder = {
-      id: orderId,
-      createdAt: new Date().toISOString(),
-      customer: { ...form },
-      items: items.map((i) => ({
-        productId: i.product.id,
-        name: i.product.name,
-        price: i.product.price,
-        quantity: i.quantity,
-      })),
-      totals,
-      status: "whatsapp",
-    };
-
+    if (submitting) return;
+    setError("");
+    setSubmitting(true);
+    // Açılır pencere engelleyicisine takılmamak için pencereyi tıklama anında açıyoruz
+    const popup = window.open("about:blank", "_blank");
     try {
-      const prev = JSON.parse(
-        localStorage.getItem("dnz-insaat-orders") || "[]"
-      ) as StoredOrder[];
-      localStorage.setItem("dnz-insaat-orders", JSON.stringify([order, ...prev]));
-      sessionStorage.setItem("dnz-last-order", JSON.stringify(order));
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer: form,
+          website: honeypot,
+          items: items.map((i) => ({ productId: i.product.id, quantity: i.quantity })),
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        order?: StoredOrder;
+        whatsappUrl?: string;
+        fake?: boolean;
+      };
+      if (!res.ok || !data.order || !data.whatsappUrl) {
+        popup?.close();
+        setError(data.error || "Sipariş gönderilemedi. Lütfen tekrar deneyin.");
+        return;
+      }
+      try {
+        sessionStorage.setItem("dnz-last-order", JSON.stringify(data.order));
+        sessionStorage.setItem("dnz-last-wa", data.whatsappUrl);
+      } catch {
+        /* ignore */
+      }
+      clearCart();
+      if (popup) popup.location.href = data.whatsappUrl;
+      router.push(`/odeme/basarili?order=${data.order.id}`);
     } catch {
-      /* ignore */
+      popup?.close();
+      setError("Bağlantı hatası. Lütfen tekrar deneyin.");
+    } finally {
+      setSubmitting(false);
     }
-
-    const lines = [
-      `Merhaba, sipariş vermek istiyorum. Sipariş No: ${orderId}`,
-      "",
-      ...items.map(
-        (i) =>
-          `- ${i.product.name} × ${i.quantity} = ${formatPrice(i.product.price * i.quantity)}`
-      ),
-      "",
-      `Ara toplam: ${formatPrice(totals.subtotal)}`,
-      `KDV: ${formatPrice(totals.vat)}`,
-      `Toplam: ${formatPrice(totals.total)} (kargo alıcıya aittir)`,
-      "",
-      `Ad soyad: ${form.fullName}`,
-      `Telefon: ${form.phone}`,
-      form.email ? `E-posta: ${form.email}` : null,
-      `Teslimat: ${form.address}, ${form.city}`,
-      form.note ? `Not: ${form.note}` : null,
-    ].filter((x): x is string => x !== null);
-
-    clearCart();
-    window.open(buildWhatsAppUrl(lines.join("\n")), "_blank");
-    router.push(`/odeme/basarili?order=${orderId}`);
   };
 
   return (
@@ -214,12 +208,30 @@ export default function OdemePage() {
               <dd className="text-brand-gold">{formatPrice(totals.total)}</dd>
             </div>
           </dl>
-          <button type="submit" className="btn-gold mt-6 w-full">
+          <input
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+            className="absolute -left-[9999px] h-0 w-0 opacity-0"
+          />
+          {error && (
+            <p role="alert" className="mt-4 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              {error}{" "}
+              <Link href="/sepet" className="font-semibold underline">
+                Sepeti kontrol et
+              </Link>
+            </p>
+          )}
+          <button type="submit" disabled={submitting} className="btn-gold mt-6 w-full">
             <MessageCircle className="h-4 w-4" />
-            Siparişi WhatsApp’tan gönder
+            {submitting ? "Gönderiliyor…" : "Siparişi WhatsApp’tan gönder"}
           </button>
           <p className="mt-3 text-xs leading-relaxed text-brand-mist">
-            Fiyatlar bilgilendirme amaçlıdır; sipariş, stok ve fiyat teyidi sonrası kesinleşir.
+            Fiyat ve stok gönderim anında sistemden yeniden hesaplanır; sipariş, telefonla teyit sonrası kesinleşir.
           </p>
           <Link href="/sepet" className="btn-ghost mt-2 w-full text-xs">
             Sepete Dön

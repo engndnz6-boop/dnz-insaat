@@ -24,17 +24,38 @@ export interface CheckoutFormData {
   note: string;
 }
 
+export const ORDER_STATUSES = ["yeni", "arandi", "onaylandi", "teslim", "iptal"] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
+  yeni: "Yeni",
+  arandi: "Arandı",
+  onaylandi: "Onaylandı",
+  teslim: "Teslim edildi",
+  iptal: "İptal",
+};
+
 export interface StoredOrder {
   id: string;
   createdAt: string;
   customer: CheckoutFormData;
-  items: { productId: string; name: string; price: number; quantity: number }[];
+  items: {
+    productId: string;
+    name: string;
+    code?: string;
+    unit?: string;
+    price: number;
+    quantity: number;
+  }[];
   totals: OrderTotals;
   /** Sipariş WhatsApp üzerinden iletilir; online ödeme alınmaz */
-  status: "whatsapp";
+  status: OrderStatus;
+  adminNote?: string;
 }
 
-export function createOrderId(): string {
-  const n = Math.floor(100000 + Math.random() * 900000);
-  return `DNZ-${n}`;
+export interface OrdersFile {
+  orders: StoredOrder[];
+  updatedAt?: string;
 }
+
+export const ORDERS_FILE = "siparisler.json";

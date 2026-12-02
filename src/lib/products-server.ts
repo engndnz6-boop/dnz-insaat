@@ -20,6 +20,9 @@ async function loadProducts(): Promise<Product[]> {
   return seedProducts.filter((p) => p.published !== false);
 }
 
+/** Sipariş doğrulaması gibi anlık veri gereken yerler için */
+export const getProductsFresh = loadProducts;
+
 /** 60 sn önbellekli okuma (kayıtta "products" etiketiyle anında yenilenir) */
 export const getProducts = unstable_cache(loadProducts, ["products-all-v1"], {
   revalidate: 60,

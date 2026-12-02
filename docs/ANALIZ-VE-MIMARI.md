@@ -101,3 +101,14 @@ Yapıldı: bulgu 1, 2, 3, 4, 5, 6, 8, 9. Bulgu 7 (ETag/yedek) ürün veri katman
 - **Arama:** katalogda ad, kod, marka, model, kategori, ebat, desen ve varyant kodu/adına göre; Türkçe karakter ve büyük/küçük harf duyarsız; mobilde de en üstte görünür; `/katalog?q=...` ile açılabilir.
 - **Önbellek:** ürün ve kategori okumaları 60 sn önbellekli, kayıtta etiketle yenilenir (canlıda "static → dynamic" 500 hatasını önlemek için).
 - Test: sahte OneDrive ile API (kayıt, bayat sürüm çakışması, taslak filtresi) ve tarayıcı (arama, varyant seçimi, min. sipariş sepeti, taslak 404) doğrulandı.
+
+## 9. Aşama 4 uygulama notları (2 Aralık 2026) — Sepet → WhatsApp siparişi
+
+- **Akış:** Sepet → `/odeme` (ad, telefon, şehir, adres, not) → `POST /api/orders` → sunucu siparişi kaydeder → WhatsApp penceresi hazır mesajla açılır; açılmazsa başarı sayfasında "WhatsApp'ta mesajı gönder" düğmesi vardır.
+- **Fiyat güvenliği:** istemciden yalnızca ürün kodu ve adet alınır; fiyat, KDV (ürün bazlı oran, KDV dahil seçeneği), minimum sipariş ve stok **sunucuda katalogdan yeniden hesaplanır**. Satıştan kalkmış/taslak/teklif-usulü ürün, varyantsız varyantlı ürün, stok aşımı, min. adet altı reddedilir (Türkçe uyarı).
+- **Kayıt:** `DNZ-Site/siparisler.json` (en yeni 3000 sipariş), her yazmada `yedek/` kopyası. Sipariş no: `DNZ-YYAAGG-NNNN`. Aynı sunucu örneğinde eşzamanlı siparişler sıraya alınır.
+- **Koruma:** IP başına 10 dakikada 6 deneme, gizli bal tuzağı alanı, alan uzunluk/telefon/e-posta doğrulaması.
+- **Admin → Siparişler:** OneDrive'dan okur; durum (Yeni, Arandı, Onaylandı, Teslim edildi, İptal), filtre, iç not, silme. Telefon numarası tıklanınca aranır. Eski tarayıcı-yerel sipariş listesi kalktı.
+- **Not (KVKK):** siparişlerde ad/telefon/adres bulunur; dosya yalnızca senin OneDrive'ında, herkese açık bir uç yoktur (yalnızca admin okur).
+- **Bilinen sınır:** hız sınırı ve sıralama sunucu örneği başınadır; çok yoğun trafikte iki örnek aynı anda yazarsa nadiren bir sipariş kaydı ezilebilir (WhatsApp mesajı yine ulaşır). Gerekirse sipariş başına ayrı dosya veya veritabanına geçilir.
+- Test: sahte OneDrive ile API (manipüle fiyat, varyant, min/stok, telefon, hız sınırı, yetki) ve tarayıcı (sepet → sipariş → başarı → admin durum değişikliği).
