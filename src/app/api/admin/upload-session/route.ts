@@ -29,6 +29,14 @@ export async function POST(request: Request) {
 
   const fileName = (body.fileName || "video.mp4").trim();
   const kind = (body.kind || "video").trim();
+  const allowed: Record<string, RegExp> = {
+    video: /\.(mp4|webm|mov|ogg|ogv)$/i,
+    image: /\.(jpe?g|png|webp|gif|heic|heif)$/i,
+    pdf: /\.pdf$/i,
+  };
+  if (!(allowed[kind] ?? allowed.video).test(fileName)) {
+    return NextResponse.json({ error: "Bu dosya türüne izin verilmiyor." }, { status: 400 });
+  }
   const subfolder = kind === "pdf" ? "pdfs" : kind === "image" ? "images" : "videos";
 
   try {

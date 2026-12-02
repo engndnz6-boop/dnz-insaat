@@ -1,36 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Package, ShoppingBag, Plus, Calculator } from "lucide-react";
+import { Package, Plus, Calculator } from "lucide-react";
 import { useProducts } from "@/lib/products-context";
 import { useImalat } from "@/lib/imalat/context";
-import type { StoredOrder } from "@/lib/checkout";
-import { formatPrice } from "@/lib/utils";
 
 export default function AdminHomePage() {
   const { products } = useProducts();
   const { systems } = useImalat();
-  const [orders, setOrders] = useState<StoredOrder[]>([]);
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem("dnz-insaat-orders");
-      if (raw) setOrders(JSON.parse(raw) as StoredOrder[]);
-    } catch {
-      /* ignore */
-    }
-  }, []);
-
-  const revenue = orders
-    .filter((o) => o.status === "paid")
-    .reduce((s, o) => s + o.totals.total, 0);
 
   return (
     <div>
       <h1 className="font-display text-3xl text-brand-bone">Özet</h1>
       <p className="mt-2 text-sm text-brand-mist">
-        Ürün kataloğu, imalat sistemleri ve sipariş yönetimi.
+        Ürün kataloğu ve imalat sistemleri.
       </p>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -46,18 +29,7 @@ export default function AdminHomePage() {
           icon={Calculator}
           href="/admin/hesaplamalar"
         />
-        <Stat
-          label="Sipariş"
-          value={String(orders.length)}
-          icon={ShoppingBag}
-          href="/admin/siparisler"
-        />
-        <Stat
-          label="Ödenen (mock)"
-          value={formatPrice(revenue)}
-          icon={ShoppingBag}
-          href="/admin/siparisler"
-        />
+
       </div>
 
       <div className="mt-10 flex flex-wrap gap-3">

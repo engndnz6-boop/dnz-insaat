@@ -1,6 +1,6 @@
 import type { Project } from "@/lib/types";
 
-export const projects: Project[] = [
+const seed: Project[] = [
   {
     id: "p1",
     title: "Ofis Alçıpan Asma Tavan + Işık Bandı",
@@ -38,3 +38,6 @@ export const projects: Project[] = [
       "Açık plan alan; alçıpan bölme duvar ve karolam asma tavan ile bölümlendi.",
   },
 ];
+
+/** Örnek kayıtlar: sitede "Örnek" rozetiyle gösterilir; gerçek veri gelince kullanılmaz */
+export const projects: Project[] = seed.map((p) => ({ ...p, demo: true }));

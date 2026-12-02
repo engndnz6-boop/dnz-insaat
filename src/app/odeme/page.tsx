@@ -3,19 +3,17 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
-import { CreditCard, Landmark, MessageCircle, Loader2 } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 import { formatPrice } from "@/lib/utils";
-import { brand, checkoutConfig } from "@/lib/brand";
+import { checkoutConfig } from "@/lib/brand";
 import {
   calcOrderTotals,
   createOrderId,
-  processMockPayment,
   type CheckoutFormData,
-  type PaymentMethod,
   type StoredOrder,
 } from "@/lib/checkout";
-import { buildWhatsAppUrl, cartInquiryMessage } from "@/lib/whatsapp";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 const initial: CheckoutFormData = {
   fullName: "",
@@ -24,26 +22,19 @@ const initial: CheckoutFormData = {
   city: "",
   address: "",
   note: "",
-  paymentMethod: "card",
-  cardName: "",
-  cardNumber: "",
-  cardExpiry: "",
-  cardCvc: "",
 };
 
 export default function OdemePage() {
   const router = useRouter();
   const { items, totalPrice, clearCart } = useCart();
   const [form, setForm] = useState<CheckoutFormData>(initial);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
 
   const totals = useMemo(() => calcOrderTotals(totalPrice), [totalPrice]);
 
   if (items.length === 0) {
     return (
       <div className="container-page py-20 text-center">
-        <h1 className="section-title">Ödeme</h1>
+        <h1 className="section-title">Sipariş</h1>
         <p className="section-subtitle mx-auto">Sepetiniz boş.</p>
         <Link href="/katalog" className="btn-primary mt-8">
           Kataloğa Git
@@ -55,35 +46,14 @@ export default function OdemePage() {
   const set = <K extends keyof CheckoutFormData>(key: K, value: CheckoutFormData[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
 
-  const onSubmit = async (e: FormEvent) => {
+  const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    setError("");
-    setLoading(true);
-
-    const result = await processMockPayment(
-      form.paymentMethod,
-      form.cardNumber
-    );
-
-    if (!result.ok) {
-      setError(result.message);
-      setLoading(false);
-      return;
-    }
 
     const orderId = createOrderId();
     const order: StoredOrder = {
       id: orderId,
       createdAt: new Date().toISOString(),
-      customer: {
-        fullName: form.fullName,
-        email: form.email,
-        phone: form.phone,
-        city: form.city,
-        address: form.address,
-        note: form.note,
-        paymentMethod: form.paymentMethod,
-      },
+      customer: { ...form },
       items: items.map((i) => ({
         productId: i.product.id,
         name: i.product.name,
@@ -91,75 +61,48 @@ export default function OdemePage() {
         quantity: i.quantity,
       })),
       totals,
-      status:
-        form.paymentMethod === "card"
-          ? "paid"
-          : form.paymentMethod === "transfer"
-            ? "pending_transfer"
-            : "whatsapp",
+      status: "whatsapp",
     };
 
     try {
       const prev = JSON.parse(
         localStorage.getItem("dnz-insaat-orders") || "[]"
       ) as StoredOrder[];
-      localStorage.setItem(
-        "dnz-insaat-orders",
-        JSON.stringify([order, ...prev])
-      );
+      localStorage.setItem("dnz-insaat-orders", JSON.stringify([order, ...prev]));
       sessionStorage.setItem("dnz-last-order", JSON.stringify(order));
     } catch {
       /* ignore */
     }
 
-    if (form.paymentMethod === "whatsapp") {
-      const href = buildWhatsAppUrl(
-        cartInquiryMessage(
-          items.map((i) => ({ name: i.product.name, quantity: i.quantity }))
-        ) + `\n\nSipariş No: ${orderId}\nToplam: ${formatPrice(totals.total)}`
-      );
-      clearCart();
-      window.open(href, "_blank");
-      router.push(`/odeme/basarili?order=${orderId}`);
-      return;
-    }
+    const lines = [
+      `Merhaba, sipariş vermek istiyorum. Sipariş No: ${orderId}`,
+      "",
+      ...items.map(
+        (i) =>
+          `- ${i.product.name} × ${i.quantity} = ${formatPrice(i.product.price * i.quantity)}`
+      ),
+      "",
+      `Ara toplam: ${formatPrice(totals.subtotal)}`,
+      `KDV: ${formatPrice(totals.vat)}`,
+      `Toplam: ${formatPrice(totals.total)} (kargo alıcıya aittir)`,
+      "",
+      `Ad soyad: ${form.fullName}`,
+      `Telefon: ${form.phone}`,
+      form.email ? `E-posta: ${form.email}` : null,
+      `Teslimat: ${form.address}, ${form.city}`,
+      form.note ? `Not: ${form.note}` : null,
+    ].filter((x): x is string => x !== null);
 
     clearCart();
-    setLoading(false);
+    window.open(buildWhatsAppUrl(lines.join("\n")), "_blank");
     router.push(`/odeme/basarili?order=${orderId}`);
   };
 
-  const methods: {
-    id: PaymentMethod;
-    label: string;
-    desc: string;
-    icon: typeof CreditCard;
-  }[] = [
-    {
-      id: "card",
-      label: "Kredi / Banka Kartı",
-      desc: "Mock ödeme — gerçek çekim yapılmaz",
-      icon: CreditCard,
-    },
-    {
-      id: "transfer",
-      label: "Havale / EFT",
-      desc: "Sipariş sonrası IBAN bilgisi",
-      icon: Landmark,
-    },
-    {
-      id: "whatsapp",
-      label: "WhatsApp ile Onay",
-      desc: "Siparişi WhatsApp’tan tamamla",
-      icon: MessageCircle,
-    },
-  ];
-
   return (
     <div className="container-page py-12 sm:py-16">
-      <h1 className="section-title">Ödeme</h1>
+      <h1 className="section-title">Siparişi Tamamla</h1>
       <p className="section-subtitle">
-        Teslimat bilgilerinizi girin ve ödeme yöntemini seçin.
+        Bilgilerinizi girin; siparişiniz WhatsApp üzerinden bize iletilsin. Fiyat ve stok teyidiyle size dönüş yaparız, ödeme bu aşamada alınmaz.
       </p>
 
       <form
@@ -191,11 +134,10 @@ export default function OdemePage() {
                   onChange={(e) => set("phone", e.target.value)}
                 />
               </Field>
-              <Field label="E-posta *" id="email">
+              <Field label="E-posta (isteğe bağlı)" id="email">
                 <input
                   id="email"
                   type="email"
-                  required
                   className="input-field"
                   value={form.email}
                   onChange={(e) => set("email", e.target.value)}
@@ -234,123 +176,6 @@ export default function OdemePage() {
               </div>
             </div>
           </section>
-
-          <section className="border border-black/5 bg-brand-anthracite/40 p-6">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-gold">
-              Ödeme Yöntemi
-            </h2>
-            <div className="mt-5 grid gap-3">
-              {methods.map((m) => (
-                <label
-                  key={m.id}
-                  className={`flex cursor-pointer items-start gap-3 border p-4 transition ${
-                    form.paymentMethod === m.id
-                      ? "border-brand-gold bg-brand-gold/5"
-                      : "border-black/10 hover:border-black/15"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="payment"
-                    className="mt-1 accent-[#C9A14A]"
-                    checked={form.paymentMethod === m.id}
-                    onChange={() => set("paymentMethod", m.id)}
-                  />
-                  <m.icon className="mt-0.5 h-4 w-4 text-brand-gold" />
-                  <span>
-                    <span className="block text-sm font-medium text-brand-bone">
-                      {m.label}
-                    </span>
-                    <span className="text-xs text-brand-mist">{m.desc}</span>
-                  </span>
-                </label>
-              ))}
-            </div>
-
-            {form.paymentMethod === "card" && (
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                <div className="sm:col-span-2">
-                  <Field label="Kart üzerindeki isim *" id="cardName">
-                    <input
-                      id="cardName"
-                      required
-                      className="input-field"
-                      value={form.cardName}
-                      onChange={(e) => set("cardName", e.target.value)}
-                    />
-                  </Field>
-                </div>
-                <div className="sm:col-span-2">
-                  <Field label="Kart numarası *" id="cardNumber">
-                    <input
-                      id="cardNumber"
-                      required
-                      inputMode="numeric"
-                      placeholder="4242 4242 4242 4242"
-                      className="input-field"
-                      value={form.cardNumber}
-                      onChange={(e) =>
-                        set(
-                          "cardNumber",
-                          e.target.value
-                            .replace(/[^\d]/g, "")
-                            .slice(0, 16)
-                            .replace(/(\d{4})(?=\d)/g, "$1 ")
-                        )
-                      }
-                    />
-                  </Field>
-                </div>
-                <Field label="Son kullanma *" id="cardExpiry">
-                  <input
-                    id="cardExpiry"
-                    required
-                    placeholder="AA/YY"
-                    className="input-field"
-                    value={form.cardExpiry}
-                    onChange={(e) => set("cardExpiry", e.target.value)}
-                  />
-                </Field>
-                <Field label="CVC *" id="cardCvc">
-                  <input
-                    id="cardCvc"
-                    required
-                    inputMode="numeric"
-                    maxLength={4}
-                    className="input-field"
-                    value={form.cardCvc}
-                    onChange={(e) =>
-                      set("cardCvc", e.target.value.replace(/\D/g, "").slice(0, 4))
-                    }
-                  />
-                </Field>
-                <p className="sm:col-span-2 text-xs text-brand-mist">
-                  Test: herhangi bir 16 haneli numara başarılı olur.
-                  `…0002` ile bitenler reddedilir. Gerçek ödeme gateway’i
-                  (iyzico / PayTR) sonra bağlanabilir.
-                </p>
-              </div>
-            )}
-
-            {form.paymentMethod === "transfer" && (
-              <div className="mt-6 border border-black/10 bg-brand-ink/40 p-4 text-sm text-brand-mist">
-                <p className="font-medium text-brand-bone">Havale bilgileri</p>
-                <p className="mt-2">
-                  {brand.name}
-                  <br />
-                  IBAN: TR00 0000 0000 0000 0000 0000 00
-                  <br />
-                  Açıklama: Sipariş numaranız
-                </p>
-              </div>
-            )}
-          </section>
-
-          {error && (
-            <p className="border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
-              {error}
-            </p>
-          )}
         </div>
 
         <aside className="h-fit border border-black/5 bg-brand-anthracite p-6 lg:sticky lg:top-28">
@@ -389,16 +214,13 @@ export default function OdemePage() {
               <dd className="text-brand-gold">{formatPrice(totals.total)}</dd>
             </div>
           </dl>
-          <button type="submit" disabled={loading} className="btn-primary mt-6 w-full">
-            {loading ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                İşleniyor…
-              </>
-            ) : (
-              "Siparişi Tamamla"
-            )}
+          <button type="submit" className="btn-gold mt-6 w-full">
+            <MessageCircle className="h-4 w-4" />
+            Siparişi WhatsApp’tan gönder
           </button>
+          <p className="mt-3 text-xs leading-relaxed text-brand-mist">
+            Fiyatlar bilgilendirme amaçlıdır; sipariş, stok ve fiyat teyidi sonrası kesinleşir.
+          </p>
           <Link href="/sepet" className="btn-ghost mt-2 w-full text-xs">
             Sepete Dön
           </Link>

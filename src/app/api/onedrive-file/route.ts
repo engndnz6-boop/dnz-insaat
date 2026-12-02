@@ -1,6 +1,7 @@
 import {
   downloadOneDriveItem,
   getOneDriveContentRedirectUrl,
+  isItemInsideSiteFolder,
 } from "@/lib/onedrive";
 
 export const runtime = "nodejs";
@@ -32,6 +33,11 @@ export async function GET(request: Request) {
       return Response.json({ error: "id parametresi gerekli." }, { status: 400 });
     }
 
+    // Yalnızca DNZ-Site klasöründeki dosyalar sunulur
+    if (!(await isItemInsideSiteFolder(itemId))) {
+      return Response.json({ error: "Dosya bulunamadı." }, { status: 404 });
+    }
+
     // Video: geçici OneDrive URL’sine yönlendir (seek / Range çalışır)
     if (isVideoName(fileName) || searchParams.get("stream") === "1") {
       const location = await getOneDriveContentRedirectUrl(itemId);
@@ -52,11 +58,7 @@ export async function GET(request: Request) {
       },
     });
   } catch (err) {
-    return Response.json(
-      {
-        error: err instanceof Error ? err.message : "Dosya okunamadı",
-      },
-      { status: 500 }
-    );
+    console.error("onedrive-file hatası:", err instanceof Error ? err.message : err);
+    return Response.json({ error: "Dosya okunamadı." }, { status: 500 });
   }
 }

@@ -8,10 +8,30 @@ import { extractOgImage, isImgbbPageUrl } from "@/lib/image-url";
 
 export const runtime = "nodejs";
 
+const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
+
+/** Yalnızca bilinen görsel kaynakları (iç ağ / rastgele site erişimi yok) */
+const ALLOWED_HOSTS = [
+  "i.ibb.co",
+  "ibb.co",
+  "images.unsplash.com",
+  "api.onedrive.com",
+  "1drv.ms",
+];
+const ALLOWED_SUFFIXES = [".onedrive.live.com", ".sharepoint.com", ".ibb.co"];
+
+function isAllowedImageHost(u: URL): boolean {
+  if (u.protocol !== "https:") return false;
+  if (u.port && u.port !== "443") return false;
+  const host = u.hostname.toLowerCase();
+  return ALLOWED_HOSTS.includes(host) || ALLOWED_SUFFIXES.some((x) => host.endsWith(x));
+}
+
 async function fetchImageBytes(url: string): Promise<{
   bytes: ArrayBuffer;
   contentType: string;
 }> {
+  if (!isAllowedImageHost(new URL(url))) throw new Error("İzin verilmeyen görsel adresi.");
   const res = await fetch(url, {
     method: "GET",
     cache: "no-store",
@@ -26,7 +46,10 @@ async function fetchImageBytes(url: string): Promise<{
   if (!res.ok) {
     throw new Error(`Görsel alınamadı (${res.status})`);
   }
+  const declared = Number(res.headers.get("content-length") || 0);
+  if (declared > MAX_IMAGE_BYTES) throw new Error("Görsel çok büyük.");
   const bytes = await res.arrayBuffer();
+  if (bytes.byteLength > MAX_IMAGE_BYTES) throw new Error("Görsel çok büyük.");
   let contentType = res.headers.get("content-type") || "";
   if (!contentType.startsWith("image/")) {
     contentType = "image/jpeg";
@@ -52,24 +75,9 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Geçersiz url." }, { status: 400 });
   }
 
-  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    return NextResponse.json(
-      { error: "Sadece http/https desteklenir." },
-      { status: 400 }
-    );
-  }
 
-  const host = parsed.hostname.toLowerCase();
-  if (
-    host === "localhost" ||
-    host.endsWith(".local") ||
-    host.startsWith("127.") ||
-    host.startsWith("0.") ||
-    host.startsWith("10.") ||
-    host.startsWith("192.168.") ||
-    host.startsWith("169.254.")
-  ) {
-    return NextResponse.json({ error: "Host izni yok." }, { status: 400 });
+  if (!isAllowedImageHost(parsed)) {
+    return NextResponse.json({ error: "Bu adresten görsel alınamaz." }, { status: 400 });
   }
 
   // Eski OneDrive share linkleri tarayıcıda 401 verir → Graph ile çek

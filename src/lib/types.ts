@@ -120,6 +120,8 @@ export interface Product {
   pdfStorageKey?: string;
   featured?: boolean;
   inStock: boolean;
+  /** Örnek/demo kayıt: gerçek DNZ ürünü ya da işi değildir */
+  demo?: boolean;
 }
 
 export interface Project {
@@ -135,6 +137,8 @@ export interface Project {
   works?: string;
   materials?: string;
   status?: string;
+  /** Örnek/demo kayıt: gerçek DNZ işi değildir */
+  demo?: boolean;
 }
 
 export interface Testimonial {

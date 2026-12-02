@@ -348,6 +348,28 @@ export async function getOneDriveContentRedirectUrl(
   return null;
 }
 
+const insideFolderCache = new Map<string, boolean>();
+
+/** Öğe yalnızca DNZ-Site klasörünün altındaysa true (OneDrive'ın geri kalanı dışarı verilmez) */
+export async function isItemInsideSiteFolder(itemId: string): Promise<boolean> {
+  // Acil durum anahtarı: Vercel'de ONEDRIVE_FILE_SCOPE_CHECK=off yapılırsa kontrol atlanır
+  if (process.env.ONEDRIVE_FILE_SCOPE_CHECK === "off") return true;
+  const cached = insideFolderCache.get(itemId);
+  if (cached !== undefined) return cached;
+  const res = await graphFetch(`/me/drive/items/${encodeURIComponent(itemId)}`, {
+    method: "GET",
+  });
+  if (!res.ok) return false;
+  const data = (await res.json()) as { parentReference?: { path?: string } };
+  // "/drive/root:/DNZ-Site/images" ya da "/drives/<id>/root:/DNZ-Site/images" biçimleri
+  const path = (data.parentReference?.path || "").replace(/^.*?root:/, "");
+  const root = `/${folderRoot()}`;
+  const ok = path === root || path.startsWith(`${root}/`);
+  if (insideFolderCache.size > 2000) insideFolderCache.clear();
+  insideFolderCache.set(itemId, ok);
+  return ok;
+}
+
 export async function downloadOneDriveItem(itemId: string): Promise<{
   bytes: ArrayBuffer;
   contentType: string;

@@ -24,6 +24,7 @@ function productToProject(p: Product): Project {
     works: p.projectWorks || "",
     materials: p.projectMaterials || "",
     status: p.projectStatus || "",
+    demo: p.demo,
   };
 }
 
@@ -116,6 +117,11 @@ function BeforeAfterCard({
       </div>
 
       <div className="p-5">
+        {project.demo ? (
+          <p className="mb-2 inline-block rounded bg-amber-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-800">
+            Örnek görsel · DNZ işi değildir
+          </p>
+        ) : null}
         <p className="text-sm font-medium text-brand-gold">
           {project.category}, {project.location}
         </p>

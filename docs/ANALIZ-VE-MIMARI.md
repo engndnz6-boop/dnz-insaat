@@ -66,3 +66,16 @@ Müşteri üyeliği ve paneli, firma bazlı/usta/bayi fiyatları, kademeli fiyat
 5. **Yönetim paneli ve cilalama:** gerçek veriyle genel bakış (veri yoksa grafik yok), yedekleme ekranı, PWA, yerel SEO sayfaları, hesaplama sonucunu PDF/Excel indirme, testler.
 
 Her aşamada: derleme + TypeScript temiz + ziyaretçi ve admin akışı testi + masaüstü/mobil ekran kontrolü, sonra yayın.
+
+## 6. Aşama 1 uygulama notları (2 Aralık 2026)
+
+Yapıldı: bulgu 1, 2, 3, 4, 5, 6, 8, 9. Bulgu 7 (ETag/yedek) ürün veri katmanına dokunulan Aşama 3'te yapılacak. Bulgu 10–11 sonraki aşamalarda.
+
+- Yönetici oturumu: rastgele, süreli (12 saat), imzalı jeton; `SameSite=Strict`. Eski jetonlar geçersiz olduğundan ilk girişte bir kez yeniden giriş istenir. İsteğe bağlı Vercel değişkeni: `SESSION_SECRET` (rastgele uzun metin; yoksa admin şifresinden türetilir).
+- Hız sınırı: giriş 15 dk'da 8 deneme, teklif formu 10 dk'da 5 talep + gizli bal tuzağı alanı. Not: sunucu örneği başına çalışır; daha sert koruma için ileride Redis gerekir.
+- `/api/onedrive-file` yalnızca DNZ-Site klasöründeki dosyaları verir. Canlıda görseller açılmazsa acil çıkış: Vercel'de `ONEDRIVE_FILE_SCOPE_CHECK=off`.
+- `/api/image-proxy` yalnızca izinli adreslerden (OneDrive, ImgBB, Unsplash) görsel alır, 12 MB sınırı.
+- Yükleme: dosya türü içerik imzasından doğrulanır (JPG, PNG, WebP, GIF, HEIC, PDF).
+- Sahte kart ödemesi ve sahte IBAN kaldırıldı. Sepet → "Siparişi WhatsApp'tan gönder". Admin'deki sahte "Ödenen (mock)" kutusu kaldırıldı.
+- Örnek ürün ve projeler "Örnek" rozetiyle işaretlendi.
+- Güvenlik başlıkları eklendi; `/admin` arama motorlarından gizlendi.

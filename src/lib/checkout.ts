@@ -15,8 +15,6 @@ export function calcOrderTotals(subtotal: number): OrderTotals {
   return { subtotal, shipping, vat, total };
 }
 
-export type PaymentMethod = "card" | "transfer" | "whatsapp";
-
 export interface CheckoutFormData {
   fullName: string;
   email: string;
@@ -24,48 +22,19 @@ export interface CheckoutFormData {
   city: string;
   address: string;
   note: string;
-  paymentMethod: PaymentMethod;
-  cardName: string;
-  cardNumber: string;
-  cardExpiry: string;
-  cardCvc: string;
 }
 
 export interface StoredOrder {
   id: string;
   createdAt: string;
-  customer: Omit<
-    CheckoutFormData,
-    "cardName" | "cardNumber" | "cardExpiry" | "cardCvc"
-  >;
+  customer: CheckoutFormData;
   items: { productId: string; name: string; price: number; quantity: number }[];
   totals: OrderTotals;
-  status: "paid" | "pending_transfer" | "whatsapp";
+  /** Sipariş WhatsApp üzerinden iletilir; online ödeme alınmaz */
+  status: "whatsapp";
 }
 
 export function createOrderId(): string {
   const n = Math.floor(100000 + Math.random() * 900000);
   return `DNZ-${n}`;
-}
-
-/** Mock ödeme — gerçek kart işlenmez, 1.2s gecikme simüle edilir */
-export async function processMockPayment(
-  method: PaymentMethod,
-  cardNumber: string
-): Promise<{ ok: boolean; message: string }> {
-  await new Promise((r) => setTimeout(r, 1200));
-
-  if (method === "card") {
-    const digits = cardNumber.replace(/\s/g, "");
-    if (digits.length < 15) {
-      return { ok: false, message: "Geçersiz kart numarası." };
-    }
-    // Test: 4000000000000002 = başarısız
-    if (digits.endsWith("0002")) {
-      return { ok: false, message: "Ödeme reddedildi (test kartı)." };
-    }
-    return { ok: true, message: "Ödeme başarılı." };
-  }
-
-  return { ok: true, message: "Sipariş kaydedildi." };
 }

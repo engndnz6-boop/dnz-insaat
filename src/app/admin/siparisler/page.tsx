@@ -5,9 +5,7 @@ import type { StoredOrder } from "@/lib/checkout";
 import { formatPrice } from "@/lib/utils";
 
 const STATUS_LABEL: Record<StoredOrder["status"], string> = {
-  paid: "Ödendi (kart)",
-  pending_transfer: "Havale bekliyor",
-  whatsapp: "WhatsApp",
+  whatsapp: "WhatsApp'tan iletildi",
 };
 
 export default function AdminOrdersPage() {
@@ -34,7 +32,7 @@ export default function AdminOrdersPage() {
         <div>
           <h1 className="font-display text-3xl text-brand-bone">Siparişler</h1>
           <p className="mt-2 text-sm text-brand-mist">
-            {orders.length} kayıt · tarayıcıda saklanır
+            {orders.length} kayıt · yalnızca bu tarayıcıda görünür (geçici). Sipariş kayıtlarının sunucuda tutulması bir sonraki aşamada eklenecek.
           </p>
         </div>
         {orders.length > 0 && (
@@ -46,7 +44,7 @@ export default function AdminOrdersPage() {
 
       {orders.length === 0 ? (
         <div className="mt-10 border border-dashed border-black/10 p-12 text-center text-sm text-brand-mist">
-          Henüz sipariş yok. Site üzerinden bir ödeme tamamlayın.
+          Bu tarayıcıda kayıtlı sipariş yok. Gelen siparişleri WhatsApp mesajlarınızdan takip edin.
         </div>
       ) : (
         <ul className="mt-8 space-y-4">

@@ -31,6 +31,7 @@ type FormState = {
   location: string;
   message: string;
   email: string;
+  website: string;
 };
 
 function whatsappText(f: FormState) {
@@ -57,6 +58,7 @@ export function QuoteForm({ compact = false }: { compact?: boolean }) {
     location: "",
     message: "",
     email: "",
+    website: "",
   });
   const set = (k: keyof FormState, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -127,6 +129,11 @@ export function QuoteForm({ compact = false }: { compact?: boolean }) {
           <input id="q-mail" type="email" autoComplete="email" className="input-field" value={form.email} onChange={(e) => set("email", e.target.value)} />
         </div>
       ) : null}
+
+      <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden>
+        <label htmlFor="q-website">Web sitesi</label>
+        <input id="q-website" tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => set("website", e.target.value)} />
+      </div>
 
       <p className="text-xs leading-relaxed text-brand-mist">
         Gönderince talebiniz bize iletilir ve WhatsApp açılır. Fotoğraf eklemek

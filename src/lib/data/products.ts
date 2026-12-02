@@ -1,6 +1,6 @@
 import type { Product } from "@/lib/types";
 
-export const products: Product[] = [
+const seed: Product[] = [
   {
     id: "1",
     slug: "alcipan-asma-tavan-standart",
@@ -274,3 +274,6 @@ export function getProductBySlug(slug: string): Product | undefined {
 export function getFeaturedProducts(): Product[] {
   return products.filter((p) => p.featured);
 }
+
+/** Örnek kayıtlar: sitede "Örnek" rozetiyle gösterilir; gerçek veri gelince kullanılmaz */
+export const products: Product[] = seed.map((p) => ({ ...p, demo: true }));

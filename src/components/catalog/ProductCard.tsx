@@ -20,6 +20,11 @@ export function ProductCard({ product }: { product: Product }) {
       className="group flex flex-col overflow-hidden rounded-lg border border-black/5 bg-white shadow-red transition hover:-translate-y-0.5 hover:border-brand-gold/40"
     >
       <div className="relative aspect-[4/5] overflow-hidden">
+        {product.demo ? (
+          <span className="absolute left-2 top-2 z-10 rounded bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-800">
+            Örnek ürün
+          </span>
+        ) : null}
         <ProductImage
           src={product.images[0] || ""}
           alt={product.name}
