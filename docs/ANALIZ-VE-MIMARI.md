@@ -79,3 +79,14 @@ Yapıldı: bulgu 1, 2, 3, 4, 5, 6, 8, 9. Bulgu 7 (ETag/yedek) ürün veri katman
 - Sahte kart ödemesi ve sahte IBAN kaldırıldı. Sepet → "Siparişi WhatsApp'tan gönder". Admin'deki sahte "Ödenen (mock)" kutusu kaldırıldı.
 - Örnek ürün ve projeler "Örnek" rozetiyle işaretlendi.
 - Güvenlik başlıkları eklendi; `/admin` arama motorlarından gizlendi.
+
+## 7. Aşama 2 uygulama notları (2 Aralık 2026) — Proje portföyü
+
+- Yeni veri dosyası: `DNZ-Site/projects.json`. Alanlar: ad, slug, uygulama türü, il/ilçe, açıklama, uygulanan işler, malzemeler, teknik detay, m², başlangıç/bitiş, durum, müşteri (göster/gizle), kapak, önce/sonra/galeri fotoğrafları, video, SEO başlığı/açıklaması, yayın tarihi, yayında, ana sayfada öne çıkar.
+- **Veri kaybı yok:** `projects.json` henüz yokken, eski "imalat" ürün kayıtları (kind=project) otomatik proje olarak gösterilir. İlk kez bir proje kaydedildiğinde `projects.json` oluşur.
+- Admin: Projeler menüsü (liste, yayına al/kaldır, sil) ve proje düzenleyici: çoklu fotoğraf, sürükle-bırak yükleme, sürükleyerek sıralama, kapak seçme, önce/sonra grupları, video (bağlantı ya da dosya), SEO alanları. Fotoğraflar tarayıcıda küçültülüp OneDrive `images/` klasörüne yüklenir.
+- Ziyaretçi: `/projelerimiz` (türe göre filtre), `/proje/<slug>` (künye, açıklama, önce/sonra kaydırıcı, video, galeri + tam ekran büyük görüntüleme, benzer projeler, teklif/WhatsApp çağrısı), ana sayfada öne çıkan projeler. Sitemap, breadcrumb ve CreativeWork yapılandırılmış verisi eklendi.
+- Demo projeler "Örnek görsel · DNZ işi değildir" rozetli, arama motorlarına kapalı ve sitemap dışı; ilk gerçek proje kaydedilince kalkar.
+- Veri okuma 60 saniye önbellekli; kayıtta anında yenilenir.
+- Ürün formundaki "İmalat / proje" seçeneği kaldırıldı; yönlendirme notu eklendi.
+- Test: sahte OneDrive ile uçtan uca (proje oluşturma, 4 foto yükleme, kapak, listeleme, yayın, detay sayfası, galeri, önce/sonra, ana sayfa, mobil taşma yok). Gerçek OneDrive'da ilk deneme canlıda yapılmalı.

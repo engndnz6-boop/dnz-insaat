@@ -8,13 +8,16 @@ import { ProcessSteps } from "@/components/home/ProcessSteps";
 import { MissionBand } from "@/components/home/MissionBand";
 import { QuoteSection } from "@/components/home/QuoteSection";
 import { ContactBand } from "@/components/home/ContactBand";
-import { projects } from "@/lib/data/projects";
+import { getPublishedProjects } from "@/lib/projects-server";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export default function HomePage() {
+export const revalidate = 60;
+
+export default async function HomePage() {
+  const projects = await getPublishedProjects();
   return (
     <>
       <Hero />

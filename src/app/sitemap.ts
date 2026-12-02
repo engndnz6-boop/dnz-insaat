@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getRootCategories } from "@/lib/categories-server";
 import { brand } from "@/lib/brand";
 import { getProducts } from "@/lib/products-server";
+import { getPublishedProjects } from "@/lib/projects-server";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = brand.url;
@@ -67,6 +68,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const products = await getProducts();
+  const projectPages = (await getPublishedProjects())
+    .filter((p) => !p.demo)
+    .map((p) => ({
+      url: `${base}/proje/${p.slug}`,
+      lastModified: new Date(p.publishedAt || now),
+      changeFrequency: "monthly" as const,
+      priority: 0.75,
+    }));
   const productPages = products.map((p) => ({
     url: `${base}/urun/${p.slug}`,
     lastModified: now,
@@ -74,5 +83,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: p.kind === "project" ? 0.75 : 0.82,
   }));
 
-  return [...staticPages, ...categories, ...productPages];
+  return [...staticPages, ...categories, ...productPages, ...projectPages];
 }

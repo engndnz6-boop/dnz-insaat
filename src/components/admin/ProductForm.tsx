@@ -280,21 +280,18 @@ export function ProductForm({
               </span>
             </span>
           </label>
-          <label className="flex cursor-pointer items-center gap-2 border border-black/10 bg-brand-ink px-4 py-3 text-sm">
-            <input
-              type="radio"
-              name="kind"
-              checked={form.kind === "project"}
-              onChange={() => set("kind", "project")}
-              className="accent-[#C9A14A]"
-            />
-            <span>
-              <strong className="text-brand-bone">İmalat / proje</strong>
-              <span className="mt-0.5 block text-xs text-brand-mist">
-                Yapılan iş fotoğrafı — Projeler bölümünde görünür
-              </span>
-            </span>
-          </label>
+          <div className="border border-dashed border-black/15 bg-brand-ink px-4 py-3 text-xs text-brand-mist">
+            {form.kind === "project" ? (
+              <strong className="block text-amber-700">
+                Bu kayıt eski “imalat” kaydı. Yapılan işler artık Projeler bölümünden yönetilir.
+              </strong>
+            ) : null}
+            Yapılan iş eklemek için{" "}
+            <Link href="/admin/projeler/yeni" className="font-semibold text-brand-navy underline">
+              Projeler → Yeni proje
+            </Link>
+            .
+          </div>
         </div>
       </fieldset>
 

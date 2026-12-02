@@ -126,17 +126,44 @@ export interface Product {
 
 export interface Project {
   id: string;
+  slug: string;
   title: string;
-  location: string;
+  /** Uygulama türü: Alçıpan asma tavan, Bölme duvar, Işık bandı… */
   category: string;
-  beforeImage: string;
-  afterImage: string;
+  city: string;
+  district: string;
   description: string;
+  /** Uygulanan işler */
+  works?: string;
+  /** Kullanılan malzemeler */
+  materials?: string;
+  technical?: string;
+  /** Uygulama alanı (m²) */
+  areaM2?: number;
+  startDate?: string;
+  endDate?: string;
+  /** Tamamlandı / Devam ediyor / Planlandı */
+  status: string;
+  client?: string;
+  /** Müşteri / firma adı sitede gösterilsin mi */
+  showClient?: boolean;
+  /** Kapak fotoğrafı */
+  cover: string;
+  /** Önceki durum fotoğrafları */
+  before: string[];
+  /** Sonraki durum fotoğrafları */
+  after: string[];
+  /** Uygulama fotoğrafları (galeri) */
+  gallery: string[];
   /** YouTube / Vimeo / MP4 */
   videoUrl?: string;
-  works?: string;
-  materials?: string;
-  status?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  /** ISO tarih */
+  publishedAt: string;
+  published: boolean;
+  /** Ana sayfada öne çıkar */
+  featured?: boolean;
   /** Örnek/demo kayıt: gerçek DNZ işi değildir */
   demo?: boolean;
 }
