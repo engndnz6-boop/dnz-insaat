@@ -112,3 +112,13 @@ Yapıldı: bulgu 1, 2, 3, 4, 5, 6, 8, 9. Bulgu 7 (ETag/yedek) ürün veri katman
 - **Not (KVKK):** siparişlerde ad/telefon/adres bulunur; dosya yalnızca senin OneDrive'ında, herkese açık bir uç yoktur (yalnızca admin okur).
 - **Bilinen sınır:** hız sınırı ve sıralama sunucu örneği başınadır; çok yoğun trafikte iki örnek aynı anda yazarsa nadiren bir sipariş kaydı ezilebilir (WhatsApp mesajı yine ulaşır). Gerekirse sipariş başına ayrı dosya veya veritabanına geçilir.
 - Test: sahte OneDrive ile API (manipüle fiyat, varyant, min/stok, telefon, hız sınırı, yetki) ve tarayıcı (sepet → sipariş → başarı → admin durum değişikliği).
+
+## 10. Aşama 5 uygulama notları (2 Aralık 2026) — Yönetim, PWA, yerel SEO, dışa aktarma, test
+
+- **Admin Özet:** yalnızca gerçek kayıtlardan sayılar (ürün/taslak, proje/yayında, sipariş/yeni/7 gün, teklif/yeni), son 5 sipariş ve uyarılar (yanıt bekleyen sipariş/teklif, gerçek ürün/proje kaydı yok → sitede örnek veri görünüyor, görselsiz ürün, stoksuz ürün). Sahte grafik yok.
+- **Yedekler ekranı:** `yedek/` içindeki kopyaları listeler, indirir ve geri yükler. Geri yüklemeden önce mevcut hâl `yedek/geri-yukleme-oncesi-<ad>.json` olarak ayrıca saklanır. Yalnızca izinli dosya adları (regex + beyaz liste) işlenir.
+- **PWA:** `manifest.webmanifest`, 192/512 ikon, tema rengi, hafif servis çalışanı (`/sw.js`): sayfalar önce ağdan, internet yoksa `offline.html`; `/api` ve `/admin` asla önbelleğe alınmaz; `sw.js` önbelleksiz sunulur. Telefonda "Ana ekrana ekle" ile uygulama gibi açılır.
+- **Yerel SEO:** `/bolge/golbasi` ve `/bolge/ankara` (sitemap'te, Footer'dan bağlı). İçerik yalnızca doğrulanmış bilgi içerir (konum, ürün grupları, WhatsApp/telefon); sevkiyat süresi/ücreti vaadi YOKTUR. Yeni bölge eklemeden önce o bölgeye gerçekten hizmet verildiğini ve bölgeye özgü doğru bilgiyi yazın; aynı metni ilçe adı değiştirerek çoğaltmak arama motorunda zarar verir (`src/lib/regions.ts`).
+- **Hesap çıktısı:** İmalat Sistemleri sonucu "Excel olarak indir" (UTF-8 BOM'lu, noktalı virgül/ondalık virgül uyumlu CSV) ve mevcut "Yazdır / PDF kaydet".
+- **Testler:** `npm test` (tsx + node:test): ürün doğrulaması (bozuk kayıt, slug tekrarı, sınırlar, taslak) ve CSV çıktısı. Ek olarak her aşamada sahte OneDrive + Playwright uçtan uca denendi.
+- **Admin menü:** 9 öğe sığmadığı için masaüstü menü ≥1536 px'te, daha dar ekranlarda kaydırmalı şerit görünür.

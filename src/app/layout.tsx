@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { CartProvider } from "@/lib/cart-context";
 import { ProductsProvider } from "@/lib/products-context";
 import { CatalogProvider } from "@/lib/catalog-context";
@@ -8,11 +8,16 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
 import { MobileContactBar } from "@/components/layout/MobileContactBar";
+import { ServiceWorkerRegister } from "@/components/layout/ServiceWorkerRegister";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { brand } from "@/lib/brand";
 // Tek aile: Archivo (wdth ekseni başlıklarda geniş kesim için) — kendi sunucumuzdan
 import "@fontsource-variable/archivo/wdth.css";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  themeColor: "#102B55",
+};
 
 const titleDefault =
   "DNZ İnşaat Malzemeleri | Alçıpan, Profil, Asma Tavan Ankara Gölbaşı";
@@ -76,6 +81,7 @@ export default function RootLayout({
     <html lang="tr">
       <body className="font-sans">
         <JsonLd />
+        <ServiceWorkerRegister />
         <SiteSettingsProvider>
           <ProductsProvider>
             <CatalogProvider>

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getRootCategories } from "@/lib/categories-server";
 import { brand } from "@/lib/brand";
+import { regions } from "@/lib/regions";
 import { getProducts } from "@/lib/products-server";
 import { getPublishedProjects } from "@/lib/projects-server";
 
@@ -60,6 +61,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
+  const regionPages = regions.map((r) => ({
+    url: `${base}/bolge/${r.slug}`,
+    lastModified: now,
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  }));
+
   const categories = (await getRootCategories()).map((c) => ({
     url: `${base}/kategori/${c.slug}`,
     lastModified: now,
@@ -83,5 +91,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: p.kind === "project" ? 0.75 : 0.82,
   }));
 
-  return [...staticPages, ...categories, ...productPages, ...projectPages];
+  return [...staticPages, ...regionPages, ...categories, ...productPages, ...projectPages];
 }

@@ -37,6 +37,11 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link href="/bolge/golbasi" className="hover:text-white">
+                Gölbaşı Alçıpan &amp; Tavan
+              </Link>
+            </li>
+            <li>
               <Link href="/katalog" className="hover:text-white">
                 Ürün Kataloğu
               </Link>

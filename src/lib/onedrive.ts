@@ -536,3 +536,23 @@ export async function backupThenWriteJson(
   }
   await writeJsonToOneDrive(fileName, data);
 }
+
+export type OneDriveFileInfo = { name: string; size: number; modified: string };
+
+/** DNZ-Site altındaki bir alt klasörün dosyalarını listeler (yoksa boş) */
+export async function listOneDriveFolder(subfolder: string): Promise<OneDriveFileInfo[]> {
+  if (!isOneDriveConfigured()) return [];
+  await ensureFolder();
+  const path = [folderRoot(), subfolder].map((s) => encodeURIComponent(s)).join("/");
+  const res = await graphFetch(`/me/drive/root:/${path}:/children?$top=999&$select=name,size,lastModifiedDateTime,file`, {
+    method: "GET",
+  });
+  if (res.status === 404) return [];
+  if (!res.ok) throw new Error(`OneDrive listeleme hatası: ${await res.text()}`);
+  const data = (await res.json()) as {
+    value?: { name: string; size?: number; lastModifiedDateTime?: string; file?: unknown }[];
+  };
+  return (data.value || [])
+    .filter((f) => f.file !== undefined)
+    .map((f) => ({ name: f.name, size: f.size || 0, modified: f.lastModifiedDateTime || "" }));
+}

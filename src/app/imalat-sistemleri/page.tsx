@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { buildImalatCsv, downloadCsv } from "@/lib/imalat/export";
 import Link from "next/link";
-import { FileText, MessageCircle, Printer } from "lucide-react";
+import { FileSpreadsheet, FileText, MessageCircle, Printer } from "lucide-react";
 import { computeImalat, sumImalat, type ImalatLine } from "@/lib/imalat/engine";
 import { useImalat } from "@/lib/imalat/context";
 import { dimLabels } from "@/lib/imalat/systems";
@@ -261,6 +262,25 @@ export default function HesaplamaPage() {
             <button type="button" onClick={() => window.print()} className="btn-secondary">
               <Printer className="h-4 w-4" />
               Yazdır / PDF kaydet
+            </button>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() =>
+                downloadCsv(
+                  `malzeme-analizi-${new Date().toISOString().slice(0, 10)}.csv`,
+                  buildImalatCsv(analysis.lines, {
+                    systemTitle: analysis.systemTitle,
+                    measure: analysis.measure,
+                    measureUnit: analysis.measureUnit,
+                    project: analysis.project || undefined,
+                    vatRate: checkoutConfig.vatRate,
+                  })
+                )
+              }
+            >
+              <FileSpreadsheet className="h-4 w-4" />
+              Excel olarak indir
             </button>
             <a
               href={buildWhatsAppUrl(waMessage)}

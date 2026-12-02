@@ -15,6 +15,7 @@ import {
   Calculator,
   Settings,
   Images,
+  DatabaseBackup,
 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 
@@ -166,6 +167,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     { href: "/admin/kataloglar", label: "PDF Katalog", icon: FileText },
     { href: "/admin/teklifler", label: "Teklif Talepleri", icon: Inbox },
     { href: "/admin/siparisler", label: "Siparişler", icon: ShoppingBag },
+    { href: "/admin/yedekler", label: "Yedekler", icon: DatabaseBackup },
   ];
 
   return (
@@ -174,7 +176,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <div className="container-page flex h-16 items-center justify-between">
           <div className="flex items-center gap-6">
             <Logo variant="markCompact" />
-            <nav className="hidden items-center gap-1 sm:flex">
+            <nav className="hidden items-center gap-0.5 2xl:flex">
               {nav.map((item) => {
                 const active =
                   item.href === "/admin"
@@ -184,7 +186,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`inline-flex items-center gap-2 px-3 py-2 text-sm transition ${
+                    className={`inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-2 text-sm transition ${
                       active
                         ? "text-brand-gold"
                         : "text-brand-mist hover:text-brand-bone"
@@ -212,7 +214,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </button>
           </div>
         </div>
-        <nav className="container-page flex gap-1 overflow-x-auto pb-3 sm:hidden">
+        <nav className="container-page flex gap-1 overflow-x-auto pb-3 2xl:hidden">
           {nav.map((item) => (
             <Link
               key={item.href}
