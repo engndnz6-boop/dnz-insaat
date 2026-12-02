@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/home/Hero";
-import { CategoryShowcase } from "@/components/home/CategoryShowcase";
-import { ServicesSection } from "@/components/home/ServicesSection";
-import { FeaturedProducts } from "@/components/home/FeaturedProducts";
+import { TrustStrip } from "@/components/home/TrustStrip";
+import { B2BSection } from "@/components/home/B2BSection";
 import { FeaturedProjects } from "@/components/home/FeaturedProjects";
-import { WhyDnz } from "@/components/home/WhyDnz";
+import { ServicesSection } from "@/components/home/ServicesSection";
+import { ProcessSteps } from "@/components/home/ProcessSteps";
 import { MissionBand } from "@/components/home/MissionBand";
 import { QuoteSection } from "@/components/home/QuoteSection";
 import { ContactBand } from "@/components/home/ContactBand";
@@ -18,11 +18,13 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <CategoryShowcase />
+      <TrustStrip />
+      <B2BSection />
+      <div className="bg-brand-soft">
+        <FeaturedProjects projects={projects} limit={3} />
+      </div>
       <ServicesSection />
-      <FeaturedProducts />
-      <FeaturedProjects projects={projects} limit={3} />
-      <WhyDnz />
+      <ProcessSteps />
       <MissionBand />
       <QuoteSection />
       <ContactBand />

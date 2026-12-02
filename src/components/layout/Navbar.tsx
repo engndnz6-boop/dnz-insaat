@@ -6,13 +6,13 @@ import { useState } from "react";
 import { Menu, X, ShoppingBag } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 import { Logo } from "@/components/brand/Logo";
+import { brand } from "@/lib/brand";
 
 const links = [
-  { href: "/", label: "Ana Sayfa" },
+  { href: "/kurumsal-satis", label: "Kurumsal Satış" },
+  { href: "/projelerimiz", label: "Yapılan İşler" },
   { href: "/katalog", label: "Ürünler" },
   { href: "/imalat-sistemleri", label: "İmalat Sistemleri" },
-  { href: "/hizmetlerimiz", label: "Hizmetlerimiz" },
-  { href: "/projelerimiz", label: "Projelerimiz" },
   { href: "/hakkimizda", label: "Hakkımızda" },
   { href: "/iletisim", label: "İletişim" },
 ];
@@ -26,12 +26,20 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-black/10 bg-brand-soft/95 shadow-[0_6px_16px_-12px_rgba(185,28,28,0.45)] backdrop-blur print:hidden">
+      <div className="hidden border-b border-black/5 bg-brand-navy text-[12px] text-white/85 lg:block">
+        <div className="container-page flex h-8 items-center justify-between">
+          <span>{brand.hours}</span>
+          <a href={`tel:${brand.phoneTel}`} className="font-semibold tabular-nums hover:text-white">
+            {brand.phone}
+          </a>
+        </div>
+      </div>
       <div className="container-page flex h-16 items-center justify-between sm:h-[72px]">
         <Link href="/" className="group transition hover:opacity-90">
           <Logo tone="dark" />
         </Link>
 
-        <nav className="hidden items-center gap-5 xl:flex">
+        <nav className="hidden items-center gap-7 lg:flex">
           {links.map((link) => {
             const active =
               link.href === "/"
@@ -41,7 +49,7 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`whitespace-nowrap text-[13px] font-medium tracking-wide transition ${
+                className={`whitespace-nowrap text-sm font-medium tracking-wide transition ${
                   active
                     ? "text-brand-navy font-semibold"
                     : "text-brand-bone/70 hover:text-brand-navy"
@@ -72,7 +80,7 @@ export function Navbar() {
 
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center text-brand-navy xl:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center text-brand-navy lg:hidden"
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? "Menüyü kapat" : "Menüyü aç"}
           >
@@ -82,7 +90,7 @@ export function Navbar() {
       </div>
 
       {open && (
-        <div className="border-t border-black/10 bg-brand-soft xl:hidden">
+        <div className="border-t border-black/10 bg-brand-soft lg:hidden">
           <nav className="container-page flex flex-col gap-1 py-4">
             {links.map((link) => (
               <Link

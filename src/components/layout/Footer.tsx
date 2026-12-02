@@ -32,6 +32,11 @@ export function Footer() {
           </h3>
           <ul className="mt-4 space-y-2 text-sm text-white/75">
             <li>
+              <Link href="/kurumsal-satis" className="hover:text-white">
+                Kurumsal Satış
+              </Link>
+            </li>
+            <li>
               <Link href="/katalog" className="hover:text-white">
                 Ürün Kataloğu
               </Link>
@@ -48,7 +53,7 @@ export function Footer() {
             </li>
             <li>
               <Link href="/projelerimiz" className="hover:text-white">
-                Projelerimiz
+                Yapılan İşler
               </Link>
             </li>
             <li>

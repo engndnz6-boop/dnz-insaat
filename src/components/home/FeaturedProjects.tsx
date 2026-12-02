@@ -7,6 +7,7 @@ import type { Product, Project } from "@/lib/types";
 import { useProducts } from "@/lib/products-context";
 import { ProductImage } from "@/components/product/ProductImage";
 import { ProductVideo } from "@/components/product/ProductVideo";
+import { SectionHead } from "./SectionHead";
 
 function productToProject(p: Product): Project {
   const after = p.images[0] || "";
@@ -178,64 +179,94 @@ export function FeaturedProjects({
   projects?: Project[];
   /** Ana sayfada gösterilecek en fazla proje */
   limit?: number;
-  /** Projelerimiz sayfası: başlık h1, buton yok */
+  /** Yapılan işler sayfası: başlık h1, kategori filtresi */
   asPage?: boolean;
 }) {
   const { getProjects, ready } = useProducts();
-  const items = useMemo(() => {
-    const fromAdmin = getProjects();
-    const mapped = fromAdmin.map((p) => ({
+  const [filter, setFilter] = useState("Tümü");
+
+  const all = useMemo(() => {
+    const mapped = getProjects().map((p) => ({
       project: productToProject(p),
-      slug: p.slug,
+      slug: p.slug as string | undefined,
     }));
     // Admin’de en az bir proje varsa yalnızca gerçek projeler gösterilir;
     // örnek (seed) projeler sadece hiç proje yokken yer tutucu olarak çıkar.
-    const all =
-      mapped.length > 0
-        ? mapped
-        : seedProjects.map((p) => ({ project: p, slug: undefined as string | undefined }));
-    return limit ? all.slice(0, limit) : all;
-  }, [getProjects, seedProjects, limit]);
+    return mapped.length > 0
+      ? mapped
+      : seedProjects.map((p) => ({ project: p, slug: undefined as string | undefined }));
+  }, [getProjects, seedProjects]);
+
+  const categories = useMemo(
+    () => ["Tümü", ...Array.from(new Set(all.map((i) => i.project.category).filter(Boolean)))],
+    [all]
+  );
+
+  const items = useMemo(() => {
+    const filtered = asPage && filter !== "Tümü" ? all.filter((i) => i.project.category === filter) : all;
+    return limit ? filtered.slice(0, limit) : filtered;
+  }, [all, asPage, filter, limit]);
 
   return (
     <section id="projeler" className="container-page scroll-mt-24 py-20 sm:py-24">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="max-w-2xl">
-          {asPage ? (
-            <h1 className="home-heading">Projelerimiz</h1>
-          ) : (
-            <h2 className="home-heading">Kalitemiz, ortaya çıkardığımız işlerde.</h2>
-          )}
-          <p className="mt-3 text-base leading-relaxed text-brand-mist sm:text-lg">
-            {asPage
-              ? "Kalitemiz, ortaya çıkardığımız işlerde. Tamamlanan projelerden gerçek fotoğraflar ve uygulama detayları."
-              : "Tamamlanan projelerden gerçek fotoğraflar ve uygulama detayları. Önce ve sonrayı görmek için çizgiyi kaydırın."}
-          </p>
+      <SectionHead
+        as={asPage ? "h1" : "h2"}
+        no={asPage ? undefined : "02"}
+        kicker="Yapılan işler"
+        title={asPage ? "Projelerimiz" : "Kalitemiz, ortaya çıkardığımız işlerde."}
+        text="Tamamlanan projelerden gerçek fotoğraflar ve uygulama detayları. Önce ve sonrayı görmek için çizgiyi kaydırın."
+        action={
+          !asPage ? (
+            <Link href="/projelerimiz" className="btn-navy px-5 py-3">
+              Tüm işlerimiz
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          ) : null
+        }
+      />
+
+      {asPage && categories.length > 2 ? (
+        <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Proje türü">
+          {categories.map((c) => (
+            <button
+              key={c}
+              type="button"
+              role="tab"
+              aria-selected={filter === c}
+              onClick={() => setFilter(c)}
+              className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition ${
+                filter === c
+                  ? "border-brand-navy bg-brand-navy text-white"
+                  : "border-brand-navy/20 bg-white text-brand-navy hover:border-brand-navy"
+              }`}
+            >
+              {c}
+            </button>
+          ))}
         </div>
-        {!asPage ? (
-          <Link href="/projelerimiz" className="btn-light shrink-0 px-5 py-3">
-            Projelerimizi keşfet
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        ) : null}
-      </div>
+      ) : null}
 
       <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {!ready
           ? Array.from({ length: 3 }).map((_, i) => (
-              <div
-                key={i}
-                className="aspect-[4/3] animate-pulse bg-brand-anthracite"
-              />
+              <div key={i} className="aspect-[4/3] animate-pulse bg-brand-anthracite" />
             ))
           : items.map(({ project, slug }) => (
-              <BeforeAfterCard
-                key={project.id}
-                project={project}
-                slug={slug}
-              />
+              <BeforeAfterCard key={project.id} project={project} slug={slug} />
             ))}
       </div>
+
+      {asPage ? (
+        <div className="mt-12 flex flex-col gap-4 rounded-lg bg-brand-navy p-7 text-white shadow-red sm:flex-row sm:items-center sm:justify-between sm:p-9">
+          <div>
+            <h2 className="type-wide text-xl font-bold sm:text-2xl">Sizin projeniz de bu listede olsun.</h2>
+            <p className="mt-1 text-white/75">Keşif ve teklif için bize ulaşın.</p>
+          </div>
+          <Link href="/iletisim" className="btn-gold shrink-0 px-6 py-3.5">
+            Teklif al
+          </Link>
+        </div>
+      ) : null}
     </section>
   );
 }
