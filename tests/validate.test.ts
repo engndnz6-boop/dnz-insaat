@@ -38,3 +38,17 @@ test("CSV: BOM, noktalı virgül, ondalık virgül, toplamlar", () => {
   assert.ok(csv.includes('"Profil ""C""; 3m";10;adet;12,5;125'));
   assert.ok(csv.includes("Genel toplam;150"));
 });
+
+import { calcOrderTotals } from "../src/lib/checkout";
+
+test("KDV dahil ürün toplama tekrar eklenmez; hariç ürünün üstüne eklenir", () => {
+  const a = calcOrderTotals([{ price: 180, quantity: 1, vatIncluded: true }]);
+  assert.deepEqual([a.subtotal, a.vat, a.total], [150, 30, 180]);
+  const b = calcOrderTotals([{ price: 100, quantity: 2, vatIncluded: false }]);
+  assert.deepEqual([b.subtotal, b.vat, b.total], [200, 40, 240]);
+  const c = calcOrderTotals([
+    { price: 180, quantity: 1, vatIncluded: true },
+    { price: 100, quantity: 1, vatRate: 10 },
+  ]);
+  assert.equal(c.total, 290);
+});

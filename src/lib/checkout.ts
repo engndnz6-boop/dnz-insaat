@@ -7,12 +7,34 @@ export interface OrderTotals {
   total: number;
 }
 
-export function calcOrderTotals(subtotal: number): OrderTotals {
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+export interface PricedLine {
+  price: number;
+  quantity: number;
+  vatIncluded?: boolean;
+  /** % cinsinden; boşsa site varsayılanı */
+  vatRate?: number;
+}
+
+/**
+ * Sepet/sipariş toplamı: "KDV dahil" ürünlerde KDV fiyatın içinden ayrılır (toplama eklenmez),
+ * "KDV hariç" ürünlerde üstüne eklenir. Sunucu (/api/orders) ile aynı mantık.
+ */
+export function calcOrderTotals(lines: PricedLine[]): OrderTotals {
   // Kargo ücreti alıcıya ait (karşı ödemeli); sipariş tutarına eklenmez
-  const shipping = 0;
-  const vat = Math.round(subtotal * checkoutConfig.vatRate);
-  const total = subtotal + shipping + vat;
-  return { subtotal, shipping, vat, total };
+  let net = 0;
+  let vat = 0;
+  for (const l of lines) {
+    const rate = (l.vatRate ?? checkoutConfig.vatRate * 100) / 100;
+    const gross = l.price * l.quantity;
+    const n = l.vatIncluded ? gross / (1 + rate) : gross;
+    net += n;
+    vat += l.vatIncluded ? gross - n : n * rate;
+  }
+  const subtotal = round2(net);
+  const v = round2(vat);
+  return { subtotal, shipping: 0, vat: v, total: round2(subtotal + v) };
 }
 
 export interface CheckoutFormData {

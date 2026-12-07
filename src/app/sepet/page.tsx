@@ -30,7 +30,7 @@ export default function SepetPage() {
     );
   }
 
-  const totals = calcOrderTotals(totalPrice);
+  const totals = calcOrderTotals(items.map((i) => ({ price: i.product.price, quantity: i.quantity, vatIncluded: i.product.vatIncluded, vatRate: i.product.vatRate })));
   const waHref = buildWhatsAppUrl(
     cartInquiryMessage(
       items.map((i) => ({ name: i.product.name, quantity: i.quantity }))

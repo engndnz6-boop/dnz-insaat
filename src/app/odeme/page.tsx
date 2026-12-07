@@ -30,7 +30,7 @@ export default function OdemePage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  const totals = useMemo(() => calcOrderTotals(totalPrice), [totalPrice]);
+  const totals = useMemo(() => calcOrderTotals(items.map((i) => ({ price: i.product.price, quantity: i.quantity, vatIncluded: i.product.vatIncluded, vatRate: i.product.vatRate }))), [items]);
 
   if (items.length === 0) {
     return (
