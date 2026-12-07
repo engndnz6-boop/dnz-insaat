@@ -21,8 +21,6 @@ type Group = {
   href: string;
   categoryIds: string[];
   icon: LucideIcon;
-  /** Admin’de fotoğraf yoksa kullanılan görsel (yoksa simgeli kutu) */
-  fallback?: string;
 };
 
 const groups: Group[] = [
@@ -32,7 +30,6 @@ const groups: Group[] = [
     href: "/kategori/alcipan-asma-tavan-malzemeleri",
     categoryIds: ["cat-alcipan-tavan", "cat-bolme"],
     icon: Layers,
-    fallback: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1000&q=80",
   },
   {
     title: "Asma tavan malzemeleri",
@@ -40,7 +37,6 @@ const groups: Group[] = [
     href: "/kategori/clipin-petek-asma-tavan",
     categoryIds: ["cat-clipin", "cat-karolam", "cat-tasyunu", "cat-vinil-lambiri", "cat-isik-bandi"],
     icon: LayoutGrid,
-    fallback: "https://images.unsplash.com/photo-1565814329452-e1efa11c5b89?w=1000&q=80",
   },
   {
     title: "Seramik ve fayans",
@@ -83,11 +79,13 @@ export function CategoryShowcase() {
       const pick = products.find(
         (p) =>
           p.kind !== "project" &&
+          !p.demo &&
           g.categoryIds.includes(p.categoryId) &&
           p.images?.[0] &&
+          !p.images[0].includes("unsplash.com") &&
           !used.has(p.images[0])
       );
-      const src = pick?.images[0] || g.fallback || "";
+      const src = pick?.images[0] || "";
       if (src) used.add(src);
       return src;
     });
