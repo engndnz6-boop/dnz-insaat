@@ -71,7 +71,7 @@ export function createEmptyProduct(categoryId?: string): Product {
     model: "",
     material: "alcipan",
     color: "beyaz",
-    size: "m²",
+    size: "",
     usageAreas: ["konut"],
     specs: {
       dimensions: "",

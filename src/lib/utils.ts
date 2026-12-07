@@ -55,7 +55,10 @@ import type { Product } from "@/lib/types";
 export function productDimensions(p: Product): string {
   const parts = [p.en, p.boy, p.kalinlik].map((x) => (x || "").trim()).filter(Boolean);
   if (parts.length) return parts.join(" × ");
-  return (p.specs?.dimensions || "").trim() || (p.size || "").trim();
+  const legacy = (p.size || "").trim();
+  // Eski kayıtlarda "size" alanına otomatik "m²" yazılmıştı; birim ebat değildir
+  const isUnitOnly = legacy.replace(/(m²|m2|mt|metre|adet|kg|torba|paket|\bm\b)/gi, "").replace(/[\s/,]+/g, "") === "";
+  return (p.specs?.dimensions || "").trim() || (isUnitOnly ? "" : legacy);
 }
 
 export function productUsage(p: Product): string {
